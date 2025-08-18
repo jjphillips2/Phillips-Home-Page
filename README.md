@@ -12,12 +12,12 @@ This repository contains a collection of data science projects across multiple d
 
 ---
 
-## 💰 Finance
+## ↟ Combatting Heat Islands in The Bronx
 
 | Project | Description | Highlights |
 |---------|-------------|-----------|
-| **Fraud Detection** | Identify potentially fraudulent transactions | Classification models, feature importance |
-| **Credit Risk Modeling** | Predict loan default probability | Model validation, interpretable features, ROC-AUC metrics |
+| **Determining Tree Health** | Identify healthy trees for building green spaces | Random Forest Classification, feature importance, ArcGIS |
+| **LINK:** |    |
 
 ---
 
