@@ -14,10 +14,9 @@ This repository contains a collection of data science projects across multiple d
 
 ## ↟ Combatting Heat Islands in The Bronx
 
-| Project | Description | Highlights |
-|---------|-------------|-----------|
-| **Determining Tree Health** | Identify healthy trees for building green spaces | Random Forest Classification, feature importance, ArcGIS |
-| **Link** https://arcg.is/1qrXna   |
+| Project | Description | Highlights | Link |
+|---------|-------------|-----------|-------|
+| **Determining Tree Health** | Identify healthy trees for building green spaces | Random Forest Classification, feature importance, ArcGIS | https://arcg.is/1qrXna |
 
 ---
 
