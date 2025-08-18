@@ -22,9 +22,9 @@ This repository contains a collection of data science projects across multiple d
 
 ## 📊 Other Projects
 
-| Project | Description | Highlights |
-|---------|-------------|-----------|
-| **Movie Recommendation** | Collaborative filtering for movie suggestions | User-item recommendations, similarity metrics |
+| Project | Description | Highlights | Link |
+|---------|-------------|-----------|-------|
+| **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing euchildean distances of bus chargers to routes | User-item recommendations, similarity metrics | https://github.com/jjphillips2/PRT_Synthesis |
 | **Sales Forecasting** | Predict product sales trends | Time series modeling, forecast evaluation |
 
 ---
