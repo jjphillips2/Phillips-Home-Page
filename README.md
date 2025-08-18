@@ -25,7 +25,7 @@ This repository contains a collection of data science projects across multiple d
 | Project | Description | Highlights | Link |
 |---------|-------------|-----------|-------|
 | **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing euchildean distances of bus chargers to routes | OLS, seasonality metrics | https://github.com/jjphillips2/PRT_Synthesis |
-| **Sales Forecasting** | Predict product sales trends | Time series modeling, forecast evaluation |
+| **Improving Maternal Health Outcomes in PA** | Predict product sales trends | Time series modeling, forecast evaluation | https://github.com/cleung-2/dabp_final |
 
 ---
 
