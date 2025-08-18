@@ -4,13 +4,11 @@ This repository contains a collection of data science projects across multiple d
 
 ---
 
-## 🏀 Basketball Analytics
+## 🏀 NBA Projects
 
 | Project | Description | Highlights |
 |---------|-------------|-----------|
 | **Clutch Shot Probability** | Predict shot success in high-pressure moments | ROC curves, clutch vs non-clutch visualizations, player-level insights |
-| **Shot Make Probability** | Predict shot success based on shot distance, defender proximity | Player comparison charts |
-| **Player Shot Selection** | Predict where a player will take their next shot | Visualizations of player tendencies, feature analysis |
 
 ---
 
