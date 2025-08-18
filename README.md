@@ -24,13 +24,13 @@ This repository contains a collection of data science projects across multiple d
 
 | Project | Description | Highlights | Link |
 |---------|-------------|-----------|-------|
-| **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing euchildean distances of bus chargers to routes | User-item recommendations, similarity metrics | https://github.com/jjphillips2/PRT_Synthesis |
+| **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing euchildean distances of bus chargers to routes | OLS, seasonality metrics | https://github.com/jjphillips2/PRT_Synthesis |
 | **Sales Forecasting** | Predict product sales trends | Time series modeling, forecast evaluation |
 
 ---
 
 ## 🛠 Tech Stack
 
-- **Languages:** Python 3.11, SQL  
-- **Libraries:** pandas, numpy, scikit-learn, matplotlib, seaborn, XGBoost, LightGBM  
+- **Languages:** Python 3.11, SQL, ArcGIS
+- **Libraries:** pandas, numpy, scikit-learn, matplotlib, seaborn, XGBoost, LightGBM 
 - **Tools:** Jupyter Notebook, GitHub
