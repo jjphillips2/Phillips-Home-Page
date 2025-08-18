@@ -34,6 +34,6 @@ This repository contains a collection of data science projects across multiple d
 
 ## 🛠 Tech Stack
 
-- **Languages:** Python 3.x, SQL  
+- **Languages:** Python 3.11, SQL  
 - **Libraries:** pandas, numpy, scikit-learn, matplotlib, seaborn, XGBoost, LightGBM  
 - **Tools:** Jupyter Notebook, GitHub
