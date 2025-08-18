@@ -17,7 +17,7 @@ This repository contains a collection of data science projects across multiple d
 | Project | Description | Highlights |
 |---------|-------------|-----------|
 | **Determining Tree Health** | Identify healthy trees for building green spaces | Random Forest Classification, feature importance, ArcGIS |
-| **LINK:** |    |
+| **Link** https://arcg.is/1qrXna   |
 
 ---
 
