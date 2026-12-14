@@ -1,95 +1,64 @@
-# [Project Title]: How U.S. Banks Pass Fed Rate Moves Through to Depositors
+# Waiver Wire Finds that Won't Break the Bank
 
-> **Status:** In progress. Target publish date: Dec 6, 2026
+> **Status:** Launching Dec 16, 2026, just in time for Week 15 waivers.
 
-## The Question
+## The Problem
 
-When the Fed moves rates, how quickly do banks pass those moves on to depositors, does that speed differ between hikes and cuts, and what does it mean for bank margins?
+Which waiver wire players are worth spending on as the fantasy playoffs loom?
 
 ## Why It Matters
 
-<!-- 2–3 sentences in your own words: why deposit betas matter for bank funding costs, NIM, and balance sheet strategy, and why this is timely given the Fed's September 2026 hike after nearly two years of cuts. -->
+Fantasy apps like Sleeper give each manager a finite FAAB (free agent acquisition budget) to bid on players week by week. Early in the year, spending big to patch a lineup hit by injuries is barely a concern since there's plenty of budget left. However, as the playoffs approach, team managers have to be more selective on how they spend their money.
 
-## Hypotheses
+The same logic applies to leagues with a traditional waiver wire order. Going all in on one player sends you to the back of the line, with no hope of recovering a lineup if that player busts.
 
-Expected outcomes were written down **before** looking at the data.
+## What It Does
 
-| # | Hypothesis | Expected outcome | Result |
-|---|-----------|------------------|--------|
-| H1 | **Asymmetric pass-through:** Banks passed Fed rate cuts on to depositors more slowly than hikes. Average cumulative cut beta (2024–26) < average cumulative hike beta (2022–24). | TODO: hold / fail / unsure | TBD |
-| H4 | **Funding mix drives beta:** Banks with a higher noninterest-bearing deposit share at the start of the hiking cycle had lower hike betas. | TODO | TBD |
-| H8 | **Beta hit margins:** Banks with higher hike betas saw larger NIM compression over the hiking cycle. | TODO | TBD |
-| H12 | **Lagged pass-through:** Early in a hiking cycle, banks hold deposit rates down and NIM expands; pass-through speeds up after later hikes and NIM gains fade. Tested on the 2022 cycle now, then on the 2026 hike when Q4 2026 / Q1 2027 data are released. | Expect to hold: NIM expansion early, pass-through catching up after later hikes | TBD |
+The Waiver Wire Board is a Streamlit app that ranks the players most likely still available in your league, so you can see who is worth a bid before your playoff matchups. Enter your Sleeper username and pick one of your leagues to see your league's real waiver wire along with how much FAAB you have left (or your waiver position in a rolling waiver league). You can also paste a league ID, or just set the league and roster size to estimate who's already taken. From there you can filter by position and injury status, change the look-back window and fantasy playoff weeks, and adjust the score weights yourself.
+
+<!-- Live app: add the Streamlit Community Cloud link here -->
+<!-- Screenshot: add a screenshot of the board here -->
+
+## How the Score Works
+
+Every metric is z-scored **within position** over the look-back window (4 weeks by default), so a WR is only compared to other WRs. The metrics roll up into five groups, and each group gets a weight:
+
+| Group | Default weight | What goes in it |
+|-------|----------------|-----------------|
+| Opportunity | 40% | Snap %, target share, air yards share, WOPR (WR/TE); carry share and total opportunity share (RB); rushing share (QB) |
+| Expected points | 25% | xFP: what a player's volume is usually worth in half-PPR |
+| Trend | 15% | Change in snap % and xFP vs. the weeks before the window |
+| Matchups | 15% | Average points the fantasy playoff opponents allow to the position (bye weeks count as zero) |
+| Efficiency | 5% | EPA per opportunity |
+
+A few details worth calling out:
+
+- **xFP** comes from a regression of weekly half-PPR points on usage (carries, targets, air yards, and pass attempts for QBs), fit by position on the **two prior seasons**. Fitting on past seasons keeps this year's luck from leaking into what "normal" volume is worth.
+- **Opportunity gets the biggest weight on purpose.** Volume is stickier week to week than efficiency, which is why efficiency only gets 5%.
+- **Buy low flag:** players with above-median xFP for their position who are scoring 2+ points per game under it. Their volume says they're due.
 
 ## Data
 
 | Source | What | Frequency |
 |--------|------|-----------|
-| [FFIEC Central Data Repository](https://cdr.ffiec.gov/public/) bulk Call Reports | Bank-level deposits, deposit interest expense, NIM components, balance sheet mix | Quarterly |
-| [FRED](https://fred.stlouisfed.org/) | Effective federal funds rate | Daily / monthly |
-
-**Universe:** <!-- e.g., U.S. commercial banks with total assets above $X as of [quarter]. Explain why. -->
-
-**Period:** <!-- e.g., 2021 Q4 – 2026 Q3 -->
-
-**Key fields:** <!-- list the Call Report fields/schedules you used (MDRM codes) -->
-
-## Methodology
-
-### Rate windows
-| Window | Start | End | Notes |
-|--------|-------|-----|-------|
-| Hiking cycle | TODO | TODO | <!-- how you handled repricing lag --> |
-| Cutting cycle | TODO | TODO | |
-| 2026 hike (early read) | TODO | TODO | Preliminary; limited data |
-
-### Definitions
-- **Cost of deposits:** <!-- annualized deposit interest expense / average (or ending) deposits; state which and why -->
-- **Cumulative deposit beta:** Δ cost of deposits ÷ Δ fed funds rate over a window
-- **NIM:** <!-- how computed -->
-
-### Tests
-- **H1:** <!-- comparison of distributions + paired test of each bank's hike vs. cut beta -->
-- **H4:** <!-- regression of hike beta on NIB share, controlling for size and loan-to-deposit ratio -->
-- **H8:** <!-- regression of ΔNIM on hike beta, same controls -->
-- **H12:** <!-- beta and NIM in the first 2–3 quarters after March 2022 vs. later quarters -->
-
-### Data cleaning decisions
-<!-- mergers, failed banks, de novos, missing quarters, outliers: what rule you applied and why -->
-
-## Findings
-
-<!-- Headline finding in one sentence, then the chart. -->
-
-![Headline chart](outputs/headline_chart.png)
-
-<!-- 2–3 supporting findings, each with a chart and a plain-English takeaway. -->
-
-## What This Means for Bank Funding
-
-<!-- Your Treasury perspective: 3–5 sentences on implications for deposit pricing, NIM, and positioning for further hikes. -->
+| [nflverse](https://github.com/nflverse/nflverse-data) bulk NFL data | Weekly player stats, snap counts, schedules, and injury reports | Weekly |
+| [Sleeper API](https://docs.sleeper.com/) | Live injury status, trending adds (last 48 hours), and league rosters | Live |
 
 ## Limitations
 
-- Call Reports are quarterly and lag by about a month, so the 2026 hike read is preliminary.
-- Cost of deposits blends all deposit types; product-level rates aren't available in public data.
-- <!-- add others: universe choice, survivorship, mergers, etc. -->
-
-## Next Steps
-
-- [ ] Add Q4 2026 Call Report data (released ~late Jan 2027) and revisit H12
-- [ ] Add Q1 2027 data (~late Apr 2027)
-- [ ] <!-- e.g., add uninsured deposit share for banks > $1B; move pipeline to dbt + warehouse -->
+- A 4-week window is a small sample, so one big game or a short injury absence can swing a player's numbers.
+- Without a Sleeper league ID, who's rostered is only an estimate based on season points and roster size.
+- Scoring is half-PPR only.
 
 ## Repo Structure
 
 ```
-├── data/
-│   ├── raw/          # downloaded Call Report files (gitignored)
-│   └── processed/    # cleaned bank-quarter panel (gitignored)
-├── notebooks/        # exploration and analysis
-├── src/              # ingestion, metric, and modeling code
-├── outputs/          # charts and tables
+Fantasy_Playoffs/
+├── waiver_app.py       # Streamlit app
+├── waiver_metrics.py   # data loading, metrics, and scoring
+├── theme.py            # dashboard styling (dark glass theme, KPI tiles, chart style)
+├── .streamlit/config.toml  # Streamlit color theme
+├── data/cache/         # auto-downloaded data (gitignored)
 ├── requirements.txt
 └── README.md
 ```
@@ -97,16 +66,20 @@ Expected outcomes were written down **before** looking at the data.
 ## How to Run
 
 ```bash
-git clone <repo-url>
-cd <repo-name>
+git clone https://github.com/jjphillips2/Phillips-Home-Page.git
+cd Phillips-Home-Page/Fantasy_Playoffs
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-# TODO: add commands to download data and run the pipeline
+streamlit run waiver_app.py
 ```
+
+The data downloads automatically on the first run and is cached in `data/cache/`, so later runs load fast.
+
+For a quick table in the terminal instead of the app: `python waiver_metrics.py`
 
 ## About
 
-<!-- One or two lines about you. Keep employer details within your company's social media policy. -->
+<!-- One or two lines about you, e.g. background, what you're working toward, and a link to your LinkedIn. -->
 
 *All data is public. Views are my own.*
