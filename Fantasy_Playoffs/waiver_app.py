@@ -1,6 +1,4 @@
-"""
-Waiver-wire board — run with:  streamlit run waiver_app.py
-"""
+# waiver wire board - run with: streamlit run waiver_app.py
 
 import altair as alt
 import pandas as pd
@@ -25,9 +23,9 @@ def get_metrics(season: int, lookback: int, playoff_weeks: tuple, min_games: int
                             playoff_weeks=list(playoff_weeks), min_games=min_games)
 
 
+# weekly actual points + xFP for the trend chart
 @st.cache_data(ttl=3600)
 def get_weekly(season: int) -> pd.DataFrame:
-    """Every player-week this season with actual half-PPR points and expected points (xFP)."""
     inp = get_inputs(season)
     w = inp.weeks[inp.weeks["position"].isin(wm.SKILL)].copy()
     w["xfp"] = wm.apply_xfp(w, wm.fit_xfp(inp.history))
@@ -44,16 +42,16 @@ def get_league_info(league_id: str, user_id: str | None):
     return wm.load_sleeper_league_info(league_id, user_id)
 
 
-# ---------------- Sidebar controls ----------------
+# Sidebar
 sb = st.sidebar
 sb.header("League")
 season = sb.number_input("Season", 2020, 2030, 2026)
-connect = sb.radio("Connect your league", ["Sleeper username", "League ID", "None"],
+connect = sb.radio("Connect your league", ["Sleeper Username", "League ID", "None"],
                    horizontal=True,
                    help="Connecting a league uses its real rosters, so the board shows your actual waiver wire.")
 league_id, user_id = "", None
-if connect == "Sleeper username":
-    username = sb.text_input("Sleeper username")
+if connect == "Sleeper Username":
+    username = sb.text_input("Sleeper Username")
     if username.strip():
         try:
             user, leagues = get_user_leagues(username.strip(), int(season))
@@ -67,11 +65,11 @@ if connect == "Sleeper username":
         except Exception as e:
             sb.error(f"Couldn't find that Sleeper user ({e}).")
 elif connect == "League ID":
-    league_id = sb.text_input("Sleeper league ID",
+    league_id = sb.text_input("Sleeper League ID",
                               help="Find it in the league URL on sleeper.com.")
 
-league_size = sb.slider("League size (teams)", 8, 16, 12, step=2)
-roster_size = sb.slider("Roster size (players per team)", 12, 22, 15,
+league_size = sb.slider("League Size (teams)", 8, 16, 12, step=2)
+roster_size = sb.slider("Roster Size (players per team)", 12, 22, 15,
                         help="Bigger rosters mean deeper benches, so fewer players are left on waivers.")
 
 rostered_ids, league_info = None, None
@@ -95,18 +93,18 @@ positions = sb.multiselect("Positions", wm.SKILL, default=["RB", "WR", "TE"])
 exclude_injury = sb.multiselect("Remove players listed as", wm.INJURY_STATUSES,
                                 default=wm.INJURY_STATUSES,
                                 help="Clear 'Questionable' to keep game-time decisions on the board.")
-min_trending = sb.slider("Min Sleeper adds (last 48h)", 0, 5000, 0, step=50)
+min_trending = sb.slider("Min Sleeper Adds (last 48h)", 0, 5000, 0, step=50)
 
 sb.header("Window")
 lookback = sb.slider("Look-back weeks", 2, 8, 4,
                      help="Role changes show up fastest in short windows; longer windows are steadier.")
 min_games = sb.slider("Min games in window", 1, 4, 2)
-playoff_weeks = sb.slider("Fantasy playoff weeks", 14, 18, (15, 17))
+playoff_weeks = sb.slider("Fantasy Playoff Weeks", 14, 18, (15, 17))
 
-with sb.expander("Score weights"):
+with sb.expander("Score Weights"):
     weights = {g: st.slider(g, 0.0, 1.0, w, 0.05) for g, w in wm.DEFAULT_WEIGHTS.items()}
 
-# ---------------- Data ----------------
+# Data
 inp = get_inputs(season)
 for note in inp.notes:
     st.warning(note)
@@ -120,7 +118,7 @@ board = wm.waiver_board(metrics, league_size=league_size, roster_size=roster_siz
                         my_players=league_info["my_players"] if league_info else None)
 board = board[board["trending_adds"] >= min_trending]
 
-# ---------------- Page ----------------
+# Page
 last_week = metrics.attrs["last_week"]
 mode = "your league's rosters" if rostered_ids is not None else \
     f"a {league_size}-team, {roster_size}-man roster estimate"
@@ -131,7 +129,7 @@ theme.header({"available": "Waiver Wire Board", "rostered": "Trade Targets",
 
 # KPI tiles
 top = board.iloc[0] if len(board) else None
-tiles = [("Top target", top["name"] if top is not None else "—",
+tiles = [("Top Target", top["name"] if top is not None else "—",
           f"{top['position']} · {top['team']} · score {top['score']:+.2f}" if top is not None else "",
           theme.PINK)]
 if league_info is not None and league_info["is_faab"] and league_info["faab_total"]:
@@ -140,7 +138,7 @@ if league_info is not None and league_info["is_faab"] and league_info["faab_tota
         tiles.append(("Your FAAB left", f"${left:,}", f"of ${league_info['faab_total']:,}",
                       theme.VIOLET))
     else:
-        tiles.append(("FAAB budget", f"${league_info['faab_total']:,}",
+        tiles.append(("FAAB Budget", f"${league_info['faab_total']:,}",
                       "connect with your username to see what's left", theme.VIOLET))
 elif league_info is not None and league_info["waiver_position"] is not None:
     tiles.append(("Your waiver position", f"#{league_info['waiver_position']}",
@@ -163,7 +161,7 @@ if board.empty:
     st.warning("No players match these filters. Try loosening the sidebar settings.")
     st.stop()
 
-# Weekly trend + top targets
+# weekly trend + top targets
 left_col, right_col = st.columns([2.2, 1], gap="medium")
 with left_col:
     with st.container(border=True):
@@ -192,11 +190,11 @@ with left_col:
 
 with right_col:
     with st.container(border=True):
-        st.markdown("#### Top targets")
+        st.markdown("#### Top Targets")
         theme.ranked_list([(r.name, f"{r.position} · {r.team} · {r.ppg:.1f} PPG", r.score)
                            for r in board.head(8).itertuples()])
 
-# Full board
+# full board
 with st.container(border=True):
     st.markdown("#### The board")
     tabs = st.tabs(["All"] + positions)
@@ -232,9 +230,9 @@ with st.container(border=True):
             st.dataframe(view[cols].head(40), column_config=colcfg, hide_index=True,
                          width="stretch")
 
-# Volume vs. results
+# volume vs results
 with st.container(border=True):
-    st.markdown("#### Volume vs. results")
+    st.markdown("#### Volume vs. Results")
     st.caption("Players above the line are outscoring their volume; below it, they're due.")
     chart_df = board.head(60).copy()
     chart_df["owner"] = chart_df["owner"].fillna("Available") if "owner" in chart_df else "—"

@@ -1,14 +1,5 @@
-"""
-Waiver-wire scoring for half-PPR fantasy football.
-
-Pulls free nflverse data (weekly player stats, snap counts, schedules,
-injury reports) plus live Sleeper data (injury status, trending adds,
-league rosters), builds opportunity-based metrics, and ranks the players
-who are most likely available on waivers.
-
-Run directly for a quick table:   python waiver_metrics.py
-Or use the Streamlit app:          streamlit run waiver_app.py
-"""
+# waiver wire scoring for half-PPR fantasy football (nflverse + Sleeper data)
+# run directly for a quick table: python waiver_metrics.py
 
 from __future__ import annotations
 
@@ -24,13 +15,10 @@ SLEEPER = "https://api.sleeper.app/v1"
 CACHE_DIR = Path(__file__).resolve().parent / "data" / "cache"
 SKILL = ["QB", "RB", "WR", "TE"]
 
-# Typical number of players at each position that one team keeps rostered
-# in a 15-man, 1QB half-PPR league. Scaled by roster size in the app.
+# avg players per position each team rosters (15-man, 1QB), scaled by roster size in the app
 ROSTERED_PER_TEAM = {"QB": 1.6, "RB": 4.6, "WR": 5.2, "TE": 1.6}
 
-# Metrics that feed each scoring group, by position.
-# Every metric is z-scored within position; a group's score is the mean
-# of its metrics' z-scores.
+# metrics in each scoring group by position (z-scored within position, then averaged)
 GROUPS = {
     "Opportunity": {
         "QB": ["snap_pct", "rush_share"],
@@ -51,14 +39,12 @@ DEFAULT_WEIGHTS = {
     "Matchups": 0.15,
 }
 
-# Injury designations (Sleeper and NFL report wording) that the app can filter out.
+# injury tags the app can filter out
 INJURY_STATUSES = ["Questionable", "Doubtful", "Out", "IR", "PUP", "Sus", "NA",
                    "DNP (practice)"]
 
 
-# --------------------------------------------------------------------------
-# Loading (cached to disk so the app stays fast)
-# --------------------------------------------------------------------------
+# Loading
 
 def _cached_csv(url: str, name: str, max_age_hours: float) -> pd.DataFrame:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -104,8 +90,8 @@ def _get_json(url: str):
     return r.json()
 
 
+# full Sleeper player table, pull max once a day per Sleeper
 def load_sleeper_players(max_age_hours: float = 24) -> pd.DataFrame:
-    """Sleeper's full player table (~5 MB). Sleeper asks callers to pull it at most once a day."""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path = CACHE_DIR / "sleeper_players.json"
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_hours * 3600:
@@ -129,16 +115,16 @@ def load_sleeper_trending(hours: int = 48, limit: int = 200) -> pd.DataFrame:
         {"sleeper_id": str})
 
 
+# number of teams + rostered player ids for a league
 def load_sleeper_league(league_id: str) -> tuple[int, set[str]]:
-    """Returns (number of teams, set of rostered Sleeper player IDs) for a real league."""
     league = _get_json(f"{SLEEPER}/league/{league_id}")
     rosters = _get_json(f"{SLEEPER}/league/{league_id}/rosters")
     rostered = {str(p) for r in rosters for p in (r.get("players") or [])}
     return int(league.get("total_rosters", len(rosters))), rostered
 
 
+# username -> their NFL leagues for the season
 def load_sleeper_user_leagues(username: str, season: int) -> tuple[dict, pd.DataFrame]:
-    """Look up a Sleeper user by username and list their NFL leagues for a season."""
     user = _get_json(f"{SLEEPER}/user/{username.strip()}")
     if not user:
         raise ValueError(f"No Sleeper user named '{username}'")
@@ -149,9 +135,8 @@ def load_sleeper_user_leagues(username: str, season: int) -> tuple[dict, pd.Data
     return user, df
 
 
+# league size, rosters, owners, scoring, and the user's FAAB / waiver spot
 def load_sleeper_league_info(league_id: str, user_id: str | None = None) -> dict:
-    """Everything the app needs from one league: size, rostered players, scoring,
-    and (if a user is given) that user's waiver budget or waiver position."""
     league = _get_json(f"{SLEEPER}/league/{league_id}")
     rosters = _get_json(f"{SLEEPER}/league/{league_id}/rosters")
     settings = league.get("settings") or {}
@@ -164,7 +149,7 @@ def load_sleeper_league_info(league_id: str, user_id: str | None = None) -> dict
         "faab_total": settings.get("waiver_budget"),
         "faab_used": None,
         "waiver_position": None,
-        "owners": {},        # Sleeper player ID -> fantasy team name
+        "owners": {},        # player id -> fantasy team
         "my_players": set(),
     }
     try:
@@ -188,9 +173,7 @@ def load_sleeper_league_info(league_id: str, user_id: str | None = None) -> dict
     return info
 
 
-# --------------------------------------------------------------------------
-# Expected fantasy points (opportunity-implied points)
-# --------------------------------------------------------------------------
+# Expected fantasy points (xFP)
 
 XFP_FEATURES = {
     "QB": ["attempts", "passing_air_yards", "carries"],
@@ -200,12 +183,8 @@ XFP_FEATURES = {
 }
 
 
+# xFP regression by position, fit on prior seasons so this year's luck doesn't leak in
 def fit_xfp(history: pd.DataFrame) -> dict[str, np.ndarray]:
-    """Least-squares fit of weekly half-PPR points on usage, per position.
-
-    Fit on prior seasons only, so the current season's luck doesn't leak in.
-    The result answers: "what is this much volume usually worth?"
-    """
     coefs = {}
     for pos, feats in XFP_FEATURES.items():
         d = history[history["position"] == pos]
@@ -225,18 +204,16 @@ def apply_xfp(df: pd.DataFrame, coefs: dict[str, np.ndarray]) -> pd.Series:
     return out
 
 
-# --------------------------------------------------------------------------
 # Metric building
-# --------------------------------------------------------------------------
 
 @dataclass
 class Inputs:
-    weeks: pd.DataFrame          # current-season player-weeks
-    history: pd.DataFrame        # prior seasons, for the xFP fit
+    weeks: pd.DataFrame          # this season
+    history: pd.DataFrame        # prior seasons for xFP fit
     snaps: pd.DataFrame
-    players: pd.DataFrame        # nflverse player table (ID crosswalk)
+    players: pd.DataFrame        # id crosswalk
     schedule: pd.DataFrame
-    injuries: pd.DataFrame       # nflverse weekly injury reports
+    injuries: pd.DataFrame       # weekly injury reports
     sleeper: pd.DataFrame | None = None
     trending: pd.DataFrame | None = None
     season: int = 2026
@@ -254,7 +231,7 @@ def load_all(season: int = 2026, history_seasons: int = 2, use_sleeper: bool = T
         try:
             inp.sleeper = load_sleeper_players()
             inp.trending = load_sleeper_trending()
-        except Exception as e:  # network down, API change, etc.
+        except Exception as e:  # Sleeper down, fall back to NFL injury reports
             inp.notes.append(f"Sleeper unavailable ({e}); using NFL injury reports instead.")
     return inp
 
@@ -264,10 +241,9 @@ def _team_week_totals(weeks: pd.DataFrame) -> pd.DataFrame:
     return t.rename(columns={"carries": "team_carries", "targets": "team_targets"})
 
 
+# avg points each defense allows by position, averaged over playoff opponents
 def _playoff_matchups(weeks: pd.DataFrame, schedule: pd.DataFrame, season: int,
                       playoff_weeks: list[int]) -> pd.DataFrame:
-    """Average half-PPR points each defense allows per game to each position,
-    then each team's average over its fantasy-playoff opponents."""
     allowed = (weeks[weeks["position"].isin(SKILL)]
                .groupby(["opponent_team", "position", "week"])["half_ppr"].sum()
                .groupby(["opponent_team", "position"]).mean()
@@ -279,34 +255,34 @@ def _playoff_matchups(weeks: pd.DataFrame, schedule: pd.DataFrame, season: int,
         g[["week", "away_team", "home_team"]].rename(columns={"away_team": "team", "home_team": "opp"}),
     ])
     m = games.merge(allowed, left_on="opp", right_on="opponent_team")
-    # Bye weeks inside the playoff window count as zero.
+    # bye weeks count as zero
     out = (m.groupby(["team", "position"])["allowed"].sum() / len(playoff_weeks))
     return out.rename("playoff_matchup").reset_index()
 
 
+# one row per player over the look-back window
 def build_metrics(inp: Inputs, lookback: int = 4, playoff_weeks: list[int] | None = None,
                   min_games: int = 2) -> pd.DataFrame:
-    """One row per player with every metric over the last `lookback` weeks."""
     playoff_weeks = playoff_weeks or [15, 16, 17]
     w = inp.weeks[inp.weeks["position"].isin(SKILL)].copy()
     last_week = int(w["week"].max())
     recent_cut = last_week - lookback + 1
 
-    # Shares that need team totals
+    # team share metrics
     w = w.merge(_team_week_totals(inp.weeks), on=["team", "week"], how="left")
     w["carry_share"] = w["carries"].fillna(0) / w["team_carries"].replace(0, np.nan)
     w["opp_share"] = ((w["carries"].fillna(0) + w["targets"].fillna(0))
                       / (w["team_carries"] + w["team_targets"]).replace(0, np.nan))
     w["rush_share"] = w["carry_share"]
 
-    # Snap share (snap counts use PFR IDs; map to GSIS)
+    # snap share (PFR ids -> GSIS)
     xwalk = inp.players[["gsis_id", "pfr_id"]].dropna().drop_duplicates("pfr_id")
     s = inp.snaps.merge(xwalk, left_on="pfr_player_id", right_on="pfr_id", how="inner")
     s = s[["gsis_id", "week", "offense_pct"]].rename(columns={"gsis_id": "player_id",
                                                               "offense_pct": "snap_pct"})
     w = w.merge(s.drop_duplicates(["player_id", "week"]), on=["player_id", "week"], how="left")
 
-    # Expected points and efficiency
+    # expected points and efficiency
     w["xfp"] = apply_xfp(w, fit_xfp(inp.history))
     opps = w["carries"].fillna(0) + w["targets"].fillna(0)
     w["epa_total"] = w["rushing_epa"].fillna(0) + w["receiving_epa"].fillna(0)
@@ -343,7 +319,7 @@ def build_metrics(inp: Inputs, lookback: int = 4, playoff_weeks: list[int] | Non
     prior = earlier.groupby("player_id").agg(prior_snap=("snap_pct", "mean"),
                                              prior_xfp=("xfp", "mean"))
     agg = agg.join(season).join(prior)
-    # Trend = recent window minus everything before it (0 if no earlier games)
+    # trend = recent window minus earlier weeks
     agg["snap_trend"] = (agg["snap_pct"] - agg["prior_snap"]).fillna(0)
     agg["xfp_trend"] = (agg["xfp_pg"] - agg["prior_xfp"]).fillna(0)
 
@@ -356,53 +332,48 @@ def build_metrics(inp: Inputs, lookback: int = 4, playoff_weeks: list[int] | Non
     return agg.drop(columns=["epa_sum", "opp_sum", "prior_snap", "prior_xfp"])
 
 
-# Sleeper and nflverse spell a few team codes differently.
+# team codes that differ between Sleeper and nflverse
 _TEAM_FIX = {"LA": "LAR"}
 
 
+# clean up names for matching (drop Jr/III, punctuation)
 def _name_key(name) -> str:
-    """'Kenneth Walker III' -> 'kennethwalker' so names match across sources."""
     import re
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", str(name).lower())
     return re.sub(r"[^a-z]", "", s)
 
 
+# match nflverse ids to Sleeper ids: GSIS, then ESPN, then name
 def sleeper_crosswalk(df: pd.DataFrame, sleeper: pd.DataFrame, players: pd.DataFrame) -> pd.Series:
-    """Map each nflverse player_id (GSIS) in df to a Sleeper ID.
-
-    Sleeper only lists GSIS IDs for a minority of players, so match in order:
-    1) GSIS ID, 2) ESPN ID, 3) name + position + team, 4) name + position
-    (only when that name/position is unique in Sleeper's table).
-    """
     sl = sleeper[sleeper["position"].isin(SKILL)].copy()
     sl["name_key"] = sl["full_name"].map(_name_key)
     out = pd.Series(pd.NA, index=df.index, dtype="string")
 
     def fill(left_keys: pd.Series, right: pd.DataFrame, right_key: str):
         right = right.dropna(subset=[right_key])
-        right = right[~right[right_key].duplicated(keep=False)]       # ambiguous -> skip
+        right = right[~right[right_key].duplicated(keep=False)]       # skip ambiguous matches
         lookup = right.set_index(right_key)["sleeper_id"]
         hits = left_keys.map(lookup)
         out.update(hits[out.isna() & hits.notna()].astype("string"))
 
-    # 1) GSIS
+    # 1) GSIS id
     sl["gsis_key"] = sl["gsis_id"].astype("string").str.strip()
     fill(df["player_id"].astype("string"), sl, "gsis_key")
-    # 2) ESPN, via nflverse's player table
+    # 2) ESPN id
     espn = df["player_id"].map(players.drop_duplicates("gsis_id").set_index("gsis_id")["espn_id"])
     fill(pd.to_numeric(espn, errors="coerce"), sl, "espn_id")
     # 3) name + position + team
     sl["npt"] = sl["name_key"] + "|" + sl["position"] + "|" + sl["team"].fillna("")
     team = df["team"].replace(_TEAM_FIX).fillna("")
     fill(df["name"].map(_name_key) + "|" + df["position"] + "|" + team, sl, "npt")
-    # 4) name + position (handles players who changed teams)
+    # 4) name + position (team changes)
     sl["np"] = sl["name_key"] + "|" + sl["position"]
     fill(df["name"].map(_name_key) + "|" + df["position"], sl, "np")
     return out
 
 
+# injury status + Sleeper ids (NFL injury report if Sleeper is down)
 def _attach_status(df: pd.DataFrame, inp: Inputs, last_week: int) -> pd.DataFrame:
-    """Injury status + Sleeper IDs. Sleeper is live; the NFL report is the fallback."""
     if inp.sleeper is not None:
         df["sleeper_id"] = sleeper_crosswalk(df, inp.sleeper, inp.players)
         status = inp.sleeper.drop_duplicates("sleeper_id").set_index("sleeper_id")["injury_status"]
@@ -412,11 +383,11 @@ def _attach_status(df: pd.DataFrame, inp: Inputs, last_week: int) -> pd.DataFram
     else:
         df["sleeper_id"] = pd.NA
         rep = inp.injuries
-        # Game statuses only post late in the week, so use the latest week that has them...
+        # latest week with game statuses
         status_week = rep.loc[rep["report_status"].notna(), "week"].max()
         inj = rep[(rep["week"] == status_week) & rep["report_status"].notna()]
         inj = inj.drop_duplicates("gsis_id", keep="last")[["gsis_id", "report_status"]]
-        # ...and flag anyone missing practice in a newer week that has no statuses yet.
+        # flag DNPs in newer weeks
         newer = rep[(rep["week"] > status_week)
                     & rep["practice_status"].astype(str).str.contains("Did Not Participate")]
         dnp = newer.drop_duplicates("gsis_id", keep="last")[["gsis_id"]].assign(
@@ -424,7 +395,7 @@ def _attach_status(df: pd.DataFrame, inp: Inputs, last_week: int) -> pd.DataFram
         inj = pd.concat([dnp, inj[~inj["gsis_id"].isin(dnp["gsis_id"])]])
         df = df.merge(inj.rename(columns={"report_status": "injury_status"}),
                       left_on="player_id", right_on="gsis_id", how="left").drop(columns="gsis_id")
-        # Roster status catches IR / PUP / suspensions the weekly report omits.
+        # catch IR / PUP / suspensions from roster status
         roster = inp.players.set_index("gsis_id")["status"]
         rs = df["player_id"].map(roster)
         df.loc[rs.eq("RES") & df["injury_status"].isna(), "injury_status"] = "IR"
@@ -437,13 +408,10 @@ def _attach_status(df: pd.DataFrame, inp: Inputs, last_week: int) -> pd.DataFram
     return df
 
 
-# --------------------------------------------------------------------------
 # Availability + scoring
-# --------------------------------------------------------------------------
 
+# no league connected: assume the top N by season points are rostered
 def estimate_rostered(df: pd.DataFrame, league_size: int, roster_size: int = 15) -> pd.Series:
-    """Proxy for 'already on a team': the top N at each position by season points,
-    where N = league size x typical rostered players per team (scaled by roster size)."""
     rostered = pd.Series(False, index=df.index)
     scale = roster_size / 15
     for pos, per_team in ROSTERED_PER_TEAM.items():
@@ -453,8 +421,8 @@ def estimate_rostered(df: pd.DataFrame, league_size: int, roster_size: int = 15)
     return rostered
 
 
+# z-score within position, average into groups, weight into one score
 def score(df: pd.DataFrame, weights: dict[str, float] | None = None) -> pd.DataFrame:
-    """Z-score every metric within position, average into groups, weight into one score."""
     weights = weights or DEFAULT_WEIGHTS
     out = df.copy()
     total_w = sum(weights.values()) or 1.0
@@ -471,12 +439,13 @@ def score(df: pd.DataFrame, weights: dict[str, float] | None = None) -> pd.DataF
                 zs.append(((x - x.mean()) / sd).clip(-3, 3) if sd and sd > 0 else x * 0)
             out.loc[m, col] = pd.concat(zs, axis=1).mean(axis=1).fillna(0)
         out["score"] += weights.get(group, 0) / total_w * out[col]
-    # Flag likely positive regression: big expected volume, unlucky results so far
+    # buy low flag
     out["buy_low"] = (out["xfp_pg"] > out.groupby("position")["xfp_pg"].transform("median")) \
         & (out["fpoe_pg"] < -2)
     return out
 
 
+# score, then filter to available / rostered / all
 def waiver_board(df: pd.DataFrame, league_size: int = 12, roster_size: int = 15,
                  rostered_ids: set[str] | None = None,
                  exclude_injury: list[str] | None = None,
@@ -485,15 +454,10 @@ def waiver_board(df: pd.DataFrame, league_size: int = 12, roster_size: int = 15,
                  show: str = "available",
                  owners: dict[str, str] | None = None,
                  my_players: set[str] | None = None) -> pd.DataFrame:
-    """Score everyone, then filter the board.
-
-    show: "available" (waiver wire), "rostered" (on other teams, i.e. trade
-    targets; your own players are left out when known), or "all".
-    """
     scored = score(df, weights)
-    if rostered_ids is not None:                    # real Sleeper league rosters
+    if rostered_ids is not None:                    # real league rosters
         scored["rostered"] = scored["sleeper_id"].astype("string").isin(rostered_ids)
-    else:                                           # league-size estimate
+    else:                                           # estimate
         scored["rostered"] = estimate_rostered(scored, league_size, roster_size)
     sid = scored["sleeper_id"].astype("string")
     if owners:

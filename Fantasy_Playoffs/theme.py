@@ -1,7 +1,4 @@
-"""
-Dark "glass" look for the waiver app: CSS, KPI tiles, a ranked list panel,
-and shared Altair styling. Palette: magenta -> violet gradients on near-black.
-"""
+# dashboard styling: dark glass theme, KPI tiles, chart defaults
 
 from __future__ import annotations
 
@@ -25,7 +22,7 @@ CSS = f"""
 .block-container {{ padding-top: 2.2rem; }}
 h1, h2, h3 {{ letter-spacing: -.02em; }}
 
-/* Sidebar: frosted panel */
+/* sidebar */
 [data-testid="stSidebar"] > div:first-child {{
   background: linear-gradient(180deg, rgba(28,28,36,.92), rgba(16,16,22,.92));
   border-right: 1px solid rgba(255,255,255,.06);
@@ -36,7 +33,7 @@ h1, h2, h3 {{ letter-spacing: -.02em; }}
   box-shadow: 0 0 18px rgba(236,72,153,.45); }}
 .brand-name {{ font-weight:700; font-size:1.15rem; }}
 
-/* Bordered containers become glass cards */
+/* bordered containers -> glass cards */
 [data-testid="stVerticalBlockBorderWrapper"],
 div[data-testid="stVerticalBlock"]:has(> div > .card-anchor) {{
   background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
@@ -46,7 +43,7 @@ div[data-testid="stVerticalBlock"]:has(> div > .card-anchor) {{
   backdrop-filter: blur(10px);
 }}
 
-/* Page header */
+/* page header */
 .page-sub {{ color:{MUTED}; margin-top:-.6rem; margin-bottom:1.2rem; font-size:.92rem; }}
 
 /* KPI tiles */
@@ -61,7 +58,7 @@ div[data-testid="stVerticalBlock"]:has(> div > .card-anchor) {{
   overflow:hidden; text-overflow:ellipsis; }}
 .kpi-sub {{ color:{MUTED}; font-size:.78rem; margin-top:.1rem; }}
 
-/* Ranked list panel */
+/* top targets list */
 .rank-row {{ display:grid; grid-template-columns: 22px 1fr auto; gap:.6rem; align-items:center;
   padding:.55rem 0; border-bottom:1px solid rgba(255,255,255,.05); }}
 .rank-row:last-child {{ border-bottom:none; }}
@@ -72,7 +69,7 @@ div[data-testid="stVerticalBlock"]:has(> div > .card-anchor) {{
   background: linear-gradient(90deg, {PINK}, {VIOLET}); }}
 .rank-score {{ font-weight:700; font-size:.9rem; }}
 
-/* Tabs as pills */
+/* tabs as pills */
 .stTabs [data-baseweb="tab-list"] {{ gap:.4rem; }}
 .stTabs [data-baseweb="tab"] {{ background: rgba(255,255,255,.04); border-radius: 10px;
   padding: .35rem .9rem; }}
@@ -100,8 +97,8 @@ def header(title: str, subtitle: str):
     st.markdown(f'<div class="page-sub">{html.escape(subtitle)}</div>', unsafe_allow_html=True)
 
 
+# tiles = (label, value, sub, color)
 def kpis(tiles: list[tuple[str, str, str, str]]):
-    """tiles: (label, value, sub, color)"""
     cells = "".join(
         f'<div class="kpi"><div class="kpi-label"><span class="kpi-dot" '
         f'style="background:{c};box-shadow:0 0 10px {c}"></span>{html.escape(label)}</div>'
@@ -111,8 +108,8 @@ def kpis(tiles: list[tuple[str, str, str, str]]):
     st.markdown(f'<div class="kpi-row">{cells}</div>', unsafe_allow_html=True)
 
 
+# rows = (name, meta, score)
 def ranked_list(rows: list[tuple[str, str, float]], lo: float = -1.5, hi: float = 1.5):
-    """rows: (name, meta, score). Bar length scales the score into [lo, hi]."""
     out = []
     for i, (name, meta, score) in enumerate(rows, 1):
         pct = max(4, min(100, (score - lo) / (hi - lo) * 100))
@@ -130,8 +127,8 @@ def gradient_fill(top: str = PINK, bottom: str = "rgba(139,92,246,0.02)") -> alt
                                alt.GradientStop(color=top, offset=1)])
 
 
+# transparent chart style to sit inside the cards
 def style(chart: alt.TopLevelMixin, height: int = 300):
-    """Transparent background, faint grid, muted labels, to sit inside a glass card."""
     return (chart.properties(height=height, background="transparent")
             .configure_view(strokeWidth=0)
             .configure_axis(gridColor=GRID, domainColor=GRID, tickColor=GRID,
