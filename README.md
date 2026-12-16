@@ -4,6 +4,14 @@ This repository contains a collection of data science projects across multiple d
 
 ---
 
+## 🏈 Fantasy Football
+
+| Project | Description | Highlights | Link |
+|---------|-------------|-----------|-------|
+| **Waiver Wire Board** | Rank the waiver players worth spending FAAB on before the fantasy playoffs | Expected-points regression, z-scored opportunity metrics, Sleeper API league login, Streamlit dashboard | https://github.com/jjphillips2/Phillips-Home-Page/tree/main/Fantasy_Playoffs |
+
+---
+
 ## 🏀 NBA Projects
 
 | Project | Description | Highlights |
@@ -24,7 +32,7 @@ This repository contains a collection of data science projects across multiple d
 
 | Project | Description | Highlights | Link |
 |---------|-------------|-----------|-------|
-| **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing euchildean distances of bus chargers to routes | OLS, seasonality metrics | https://github.com/jjphillips2/PRT_Synthesis |
+| **Pittsburgh Regional Transit EV Bus Charger Placement** | Optimizing Euclidean distances of bus chargers to routes | OLS, seasonality metrics | https://github.com/jjphillips2/PRT_Synthesis |
 | **Improving Maternal Health Outcomes in PA** | Determining resource investment by county | Linear Regression| https://github.com/cleung-2/dabp_final |
 
 ---
@@ -32,5 +40,5 @@ This repository contains a collection of data science projects across multiple d
 ## 🛠 Tech Stack
 
 - **Languages:** Python 3.11, SQL, ArcGIS
-- **Libraries:** pandas, numpy, scikit-learn, matplotlib, seaborn, XGBoost, LightGBM 
-- **Tools:** Jupyter Notebook, GitHub
+- **Libraries:** pandas, numpy, scikit-learn, matplotlib, seaborn, XGBoost, LightGBM, Streamlit, Altair
+- **Tools:** Jupyter Notebook, GitHub, Streamlit Community Cloud

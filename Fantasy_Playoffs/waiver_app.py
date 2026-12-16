@@ -276,7 +276,14 @@ Every metric is z-scored **within position** over the look-back window, grouped,
 - **Efficiency:** EPA per opportunity
 - **Matchups:** points the fantasy-playoff opponents allow to the position
 
-Availability: with a Sleeper league ID, players on any roster are removed. Otherwise, the top
-*league size × typical rostered players per team* at each position by season points are
-assumed taken.
+**Who's available:** connect your league with your Sleeper username (or a league ID) and the
+app uses its real rosters. Without a league, the top *league size × typical rostered players
+per team* at each position by season points are assumed taken.
+
+**Show players:** *Available* is your waiver wire. *On other teams* turns the board into trade
+targets and shows who owns each player (your own players are left out when you log in with
+your username). *All players* shows everyone.
+
+**Buy low:** above-median expected points for the position, but scoring 2+ points per game
+under them.
 """)
