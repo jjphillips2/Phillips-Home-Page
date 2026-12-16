@@ -196,7 +196,7 @@ with right_col:
 
 # full board
 with st.container(border=True):
-    st.markdown("#### The board")
+    st.markdown("#### Player Efficiency Board")
     tabs = st.tabs(["All"] + positions)
     cols = [c for c in wm.DISPLAY_COLS if c in board.columns]
     colcfg = {
