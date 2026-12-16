@@ -149,7 +149,7 @@ else:
                   else f"{league_size} teams · {roster_size}-man rosters", theme.VIOLET))
 tiles.append(("Buy-low candidates", str(int(board["buy_low"].sum())),
               "big volume, unlucky results", theme.CYAN))
-tiles.append(("Players shown", str(len(board)), f"weeks {pw[0]}–{pw[-1]} playoff matchups",
+tiles.append(("Total Players", str(len(board)), f"weeks {pw[0]}–{pw[-1]} playoff matchups",
               theme.AMBER))
 theme.kpis(tiles)
 
