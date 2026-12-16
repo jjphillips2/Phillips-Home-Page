@@ -233,7 +233,8 @@ with st.container(border=True):
 # volume vs results
 with st.container(border=True):
     st.markdown("#### Volume vs. Results")
-    st.caption("Players above the line are outscoring their volume; below it, they're due.")
+    st.caption("Players above the line are outscoring their volume; below it, they're due. "
+               "Tap or click a bubble for details.")
     chart_df = board.head(60).copy()
     chart_df["owner"] = chart_df["owner"].fillna("Available") if "owner" in chart_df else "—"
     hi = float(max(chart_df["xfp_pg"].max(), chart_df["ppg"].max(), 1)) * 1.05
@@ -242,7 +243,9 @@ with st.container(border=True):
     line = alt.Chart(diag).mark_line(strokeDash=[6, 4], color=theme.MUTED, opacity=0.7).encode(
         x=alt.X("x:Q", title=x_title), y=alt.Y("y:Q", title=y_title))
     pos_domain = [p for p in wm.SKILL if p in theme.POSITION_COLORS]
-    points = alt.Chart(chart_df).mark_circle(size=110, opacity=0.85, stroke="#0B0B0F",
+    # tap/click to pick a player (nearest so small bubbles are easy to hit on a phone)
+    pick = alt.selection_point(name="pick", fields=["player_id"], on="click", nearest=True)
+    points = alt.Chart(chart_df).mark_circle(size=110, stroke="#0B0B0F",
                                              strokeWidth=1).encode(
         x=alt.X("xfp_pg:Q", title=x_title, scale=alt.Scale(domain=[0, hi])),
         y=alt.Y("ppg:Q", title=y_title, scale=alt.Scale(domain=[0, hi])),
@@ -259,8 +262,27 @@ with st.container(border=True):
             alt.Tooltip("fpoe_pg:Q", title="Over/under expected", format="+.1f"),
             alt.Tooltip("score:Q", title="Score", format=".2f"),
         ],
-    )
-    st.altair_chart(theme.style((line + points).interactive(), 380), theme=None)
+        opacity=alt.condition(pick, alt.value(0.9), alt.value(0.25)),
+    ).add_params(pick)
+    # no zoom/pan here, it eats taps on phones
+    event = st.altair_chart(theme.style(line + points, 380), theme=None,
+                            on_select="rerun", selection_mode="pick", key="volume_chart")
+
+    # selected player card
+    picked = (event.selection.get("pick") or []) if event else []
+    if picked:
+        sel = chart_df[chart_df["player_id"] == picked[0].get("player_id")]
+        if not sel.empty:
+            r = sel.iloc[0]
+            theme.kpis([
+                ("Player", r["name"], f"{r['position']} · {r['team']} · {r['owner']}", theme.PINK),
+                ("PPG vs. xFP", f"{r['ppg']:.1f} / {r['xfp_pg']:.1f}",
+                 f"{r['fpoe_pg']:+.1f} vs. expected", theme.VIOLET),
+                ("Score", f"{r['score']:+.2f}", "buy low" if r["buy_low"] else "z-score blend",
+                 theme.CYAN),
+                ("Snap %", f"{r['snap_pct']:.0%}" if pd.notna(r["snap_pct"]) else "—",
+                 f"{r['snap_trend']:+.0%} vs. earlier weeks", theme.AMBER),
+            ])
 
 with st.expander("How the score works"):
     st.markdown("""
