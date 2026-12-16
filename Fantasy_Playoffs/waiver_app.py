@@ -85,7 +85,7 @@ if league_id.strip():
 sb.header("Filters")
 SHOW_OPTIONS = {"Available": "available", "On other teams": "rostered", "All players": "all"}
 show_label = sb.select_slider(
-    "Show players", options=list(SHOW_OPTIONS), value="Available",
+    "Show Players", options=list(SHOW_OPTIONS), value="Available",
     help="Available = your waiver wire. On other teams = trade targets (your own players "
          "are left out when you connect with your username). All = everyone.")
 show = SHOW_OPTIONS[show_label]
@@ -165,7 +165,7 @@ if board.empty:
 left_col, right_col = st.columns([2.2, 1], gap="medium")
 with left_col:
     with st.container(border=True):
-        st.markdown("#### Weekly trend")
+        st.markdown("#### Weekly Trend")
         options = board.head(40)
         labels = {r.player_id: f"{r.name} ({r.position}, {r.team})" for r in options.itertuples()}
         pid = st.selectbox("Player", list(labels), format_func=labels.get,
