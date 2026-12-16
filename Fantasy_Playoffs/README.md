@@ -1,6 +1,6 @@
 # Waiver Wire Finds that Won't Break the Bank
 
-> **Status:** Launching Dec 16, 2026, just in time for Week 15 waivers.
+> **Live app:** [waiver-wire-board.streamlit.app](https://waiver-wire-board.streamlit.app/), launched Dec 16, 2026, just in time for Week 15 waivers.
 
 ## The Problem
 
@@ -16,8 +16,11 @@ The same logic applies to leagues with a traditional waiver wire order. Going al
 
 The Waiver Wire Board is a Streamlit app that ranks the players most likely still available in your league, so you can see who is worth a bid before your playoff matchups. Enter your Sleeper username and pick one of your leagues to see your league's real waiver wire along with how much FAAB you have left (or your waiver position in a rolling waiver league). You can also paste a league ID, or just set the league and roster size to estimate who's already taken. From there you can filter by position and injury status, change the look-back window and fantasy playoff weeks, and adjust the score weights yourself.
 
-<!-- Live app: add the Streamlit Community Cloud link here -->
-<!-- Screenshot: add a screenshot of the board here -->
+Flip the **Show Players** slider to switch between your waiver wire, trade targets on other teams (with who owns each player), and every player in the league. The **Weekly Trend** chart plots any player's points each week against their expected points, so you can tell a growing role from a lucky week. The **Volume vs. Results** chart shows who's outscoring their volume and who's due.
+
+**Try it:** [waiver-wire-board.streamlit.app](https://waiver-wire-board.streamlit.app/)
+
+![Waiver Wire Board dashboard](images/waiver_board.jpg)
 
 ## How the Score Works
 
@@ -80,6 +83,6 @@ For a quick table in the terminal instead of the app: `python waiver_metrics.py`
 
 ## About
 
-<!-- One or two lines about you, e.g. background, what you're working toward, and a link to your LinkedIn. -->
+I'm Josh Phillips, an analyst with a master's in analytics from Carnegie Mellon. I started out teaching high school math and now build models and data tools in Python and SQL. This project combines that with a fantasy football habit.
 
 *All data is public. Views are my own.*

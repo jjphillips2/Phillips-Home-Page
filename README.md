@@ -8,7 +8,7 @@ This repository contains a collection of data science projects across multiple d
 
 | Project | Description | Highlights | Link |
 |---------|-------------|-----------|-------|
-| **Waiver Wire Board** | Rank the waiver players worth spending FAAB on before the fantasy playoffs | Expected-points regression, z-scored opportunity metrics, Sleeper API league login, Streamlit dashboard | https://github.com/jjphillips2/Phillips-Home-Page/tree/main/Fantasy_Playoffs |
+| **Waiver Wire Board** | Rank the waiver players worth spending FAAB on before the fantasy playoffs | Expected-points regression, z-scored opportunity metrics, Sleeper API league login, Streamlit dashboard | [Live app](https://waiver-wire-board.streamlit.app/) · [Code](Fantasy_Playoffs) |
 
 ---
 
